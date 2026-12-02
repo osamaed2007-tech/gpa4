@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPA 4</title>
+<style>
+body{margin:0;background:#eef3f1;color:#12261f;font-family:system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px 14px 80px}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.top{display:flex;gap:8px;margin-bottom:14px}
+.top button{flex:1;padding:10px;border-radius:12px;border:1px solid #cfdcd6;font-weight:700}
+.top button.on{background:#168a6a;color:#fff;border-color:#168a6a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;margin-top:18px}
+.fold{position:relative;background:#fff;border:1px solid #d6e2dd;border-radius:4px 16px 16px 16px;padding:14px 8px 10px;text-align:center}
+.fold:before{content:"";position:absolute;left:-1px;top:-12px;width:45%;height:13px;border-radius:9px 9px 0 0;background:var(--c)}
+.nm{font-weight:700;font-size:14px;margin-top:4px}
+.sm{font-size:12px;color:#5f7a70}
+.card{background:#fff;border:1px solid #d6e2dd;border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0;padding:10px;border:1px solid #cfdcd6;border-radius:10px;font:inherit}
+.btn{background:#168a6a;color:#fff;font-weight:700;padding:11px 18px;border-radius:999px}
+.btn.alt{background:#fff;color:#12261f;border:1px solid #cfdcd6}
+.big{font-size:52px;font-weight:800;text-align:center;margin:10px 0}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid #cfdcd6;font:inherit;margin-bottom:10px}
+.li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e3ece8}
+.ck{width:24px;height:24px;border-radius:7px;border:2px solid #b9cbc3;color:#fff;font-weight:800;flex:none}
+.ck.d{background:#168a6a;border-color:#168a6a}
+</style>
+</head>
+<body>
+<main id="m">Loading...</main>
+<script>
+window.onerror=function(m,s,l){document.body.insertAdjacentHTML('afterbegin','<pre style="background:#fee;color:#900;padding:8px;white-space:pre-wrap">ERROR: '+m+' (line '+l+')</pre>')};
+var NAMES=['Medicinal Chemistry 1','Pharma 2','Bio 2','Phyto 2','Cytox 3','Pharmaceutical Mycology','Research'];
+var COL=['#2f6fde','#168a6a','#c2410c','#7a5af8','#0e9aa7','#b0307f','#64748b'];
+var S;
+try{S=JSON.parse(localStorage.getItem('gpa4'))}catch(e){}
+if(!S||!S.subs)S={subs:NAMES.map(function(n,i){return{name:n,color:COL[i],lec:[]}}),mins:0};
+function save(){try{localStorage.setItem('gpa4',JSON.stringify(S))}catch(e){}}
+var tab='subs',open=-1,tm={left:4200,run:false,id:null,subj:0};
+function pct(s){var n=s.lec.length;if(!n)return 0;var d=0;s.lec.forEach(function(l){if(l.d)d++});return Math.round(100*d/n)}
+function ring(p,c,z){var h=z/2,r=h-7,k=2*Math.PI*r;
+ return '<svg width="'+z+'" height="'+z+'"><circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="#e1ebe6" stroke-width="7"/>'+
+ '<circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+k+'" stroke-dashoffset="'+(k*(1-p/100))+'" transform="rotate(-90 '+h+' '+h+')"/>'+
+ '<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="'+Math.round(z*0.24)+'" font-weight="800" fill="#12261f">'+p+'%</text></svg>'}
+function fmt(s){var m=Math.floor(s/60),c=s%60;return m+':'+(c<10?'0':'')+c}
+function top(){return '<div class="top"><button class="'+(tab=='subs'?'on':'')+'" data-a="tab" data-v="subs">Subjects</button><button class="'+(tab=='timer'?'on':'')+'" data-a="tab" data-v="timer">Timer</button></div>'}
+function subsPage(){
+ if(open>=0){var s=S.subs[open];
+  return top()+'<button class="btn alt" data-a="back">Back</button><h2>'+s.name+'</h2><div class="card" style="text-align:center">'+ring(pct(s),s.color,100)+'</div>'+
+  '<div class="card">'+(s.lec.length?s.lec.map(function(l,i){return '<div class="li"><button class="ck '+(l.d?'d':'')+'" data-a="lec" data-v="'+i+'">'+(l.d?'v':'')+'</button><div style="flex:1">'+l.t+'</div><button data-a="del" data-v="'+i+'">x</button></div>'}).join(''):'<div class="sm">No lectures yet</div>')+
+  '<div class="row" style="margin-top:10px"><input id="nl" placeholder="Lecture 1"><button class="btn" data-a="add">Add</button></div></div>'}
+ return top()+'<div class="grid">'+S.subs.map(function(s,i){var d=0;s.lec.forEach(function(l){if(l.d)d++});
+  return '<button class="fold" style="--c:'+s.color+'" data-a="open" data-v="'+i+'">'+ring(pct(s),s.color,84)+'<div class="nm">'+s.name+'</div><div class="sm">'+d+'/'+s.lec.length+' lectures</div></button>'}).join('')+'</div>'}
+function timerPage(){
+ return top()+'<div class="card"><div class="big" id="clk">'+fmt(tm.left)+'</div><select id="ts">'+S.subs.map(function(s,i){return '<option value="'+i+'"'+(i==tm.subj?' selected':'')+'>'+s.name+'</option>'}).join('')+'</select>'+
+ '<div class="row"><button class="btn" style="flex:1" data-a="go">'+(tm.run?'Pause':'Start')+'</button><button class="btn alt" style="flex:1" data-a="reset">Reset</button></div></div><div class="sm">Session: 1 hour 10 minutes. Studied today: '+S.mins+' min</div>'}
+function render(){document.getElementById('m').innerHTML=tab=='subs'?subsPage():timerPage()}
+function tick(){tm.left--;if(tm.left<=0){stop(true);return}var c=document.getElementById('clk');if(c)c.textContent=fmt(tm.left)}
+function stop(done){clearInterval(tm.id);tm.run=false;S.mins+=Math.round((4200-tm.left)/60);tm.left=4200;save();render()}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a=='tab'){tab=v;open=-1}
+ else if(a=='open'){open=+v}
+ else if(a=='back'){open=-1}
+ else if(a=='add'){var t=document.getElementById('nl').value.trim();if(t)S.subs[open].lec.push({t:t,d:0})}
+ else if(a=='lec'){S.subs[open].lec[v].d=S.subs[open].lec[v].d?0:1}
+ else if(a=='del'){S.subs[open].lec.splice(v,1)}
+ else if(a=='go'){if(tm.run){clearInterval(tm.id);tm.run=false}else{tm.subj=+document.getElementById('ts').value;tm.run=true;tm.id=setInterval(tick,1000)}}
+ else if(a=='reset'){stop(false);return}
+ save();render()});
+render();
+</script>
+</body>
+</html>

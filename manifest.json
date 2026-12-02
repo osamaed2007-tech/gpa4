@@ -1,0 +1,19 @@
+{
+  "name": "GPA 4",
+  "short_name": "GPA 4",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#fbf3e8",
+  "theme_color": "#fbf3e8",
+  "icons": [
+    {
+      "src": "1000428616.jpg",
+      "sizes": "447x447",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Planner</title>
- <link rel="icon" type="image/png" href="/icon-512.png">
+<link rel="icon" type="image/png" href="/icon-512.png">
 <link rel="apple-touch-icon" href="/icon-512.png">
 <meta name="theme-color" content="#fcf5ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +27,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{height:8px;background:var(--acc2);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 .grid{display:grid;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;text-decoration:none;color:inherit;min-width:0}
+.tile:hover{border-color:var(--acc)}
+.tile .ico{font-size:36px;line-height:1}
+.tile .nm{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.2;overflow-wrap:anywhere}
+.tile .pct{font-size:20px;margin-top:4px}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 a.card,button.card{text-decoration:none;color:inherit}
 a.card:hover,button.card:hover{border-color:var(--acc)}
@@ -59,13 +65,13 @@ input[type=text],input[type=datetime-local]{font:inherit;color:var(--ink);backgr
 <script>
 var STEPS=["Listen","Study","Memorize","Exam"];
 var SUBJECTS=[
- {id:"med",name:"Medicinal Chemistry 1",sec:true},
- {id:"pharma",name:"Pharma 2",sec:true},
- {id:"bio",name:"Bio 2",sec:true},
- {id:"phyto",name:"Phyto 2",sec:true},
- {id:"ceutics",name:"Ceutics 3",sec:true},
- {id:"micro",name:"Pharmaceutical Micro",sec:true},
- {id:"research",name:"Research",sec:false}
+ {id:"med",name:"Medicinal Chemistry 1",ico:"⚗️",sec:true},
+ {id:"pharma",name:"Pharma 2",ico:"💊",sec:true},
+ {id:"bio",name:"Bio 2",ico:"🧬",sec:true},
+ {id:"phyto",name:"Phyto 2",ico:"🌿",sec:true},
+ {id:"ceutics",name:"Ceutics 3",ico:"🧪",sec:true},
+ {id:"micro",name:"Pharmaceutical Micro",ico:"🦠",sec:true},
+ {id:"research",name:"Research",ico:"🔬",sec:false}
 ];
 var KEY="study-planner-v1",data={};
 try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
@@ -79,8 +85,8 @@ function find(id){return SUBJECTS.filter(function(s){return s.id===id})[0]}
 
 function home(){
   var ps=SUBJECTS.map(subjPct),avg=Math.round(ps.reduce(function(a,b){return a+b},0)/ps.length);
-  return '<section class="total"><div class="big">'+avg+'%</div><p>Overall progress this term</p>'+bar(avg)+'</section><div class="grid">'+
-  SUBJECTS.map(function(s,i){return '<a class="card" href="#/'+s.id+'"><div class="row"><h3>'+esc(s.name)+'</h3><span class="pct">'+ps[i]+'%</span></div>'+bar(ps[i])+'</a>'}).join('')+'</div>';
+  return '<section class="total"><div class="big">'+avg+'%</div><p>Overall progress this term</p>'+bar(avg)+'</section><div class="tiles">'+
+  SUBJECTS.map(function(s,i){return '<a class="tile" href="#/'+s.id+'"><span class="ico" aria-hidden="true">'+s.ico+'</span><span class="nm">'+esc(s.name)+'</span><span class="pct">'+ps[i]+'%</span></a>'}).join('')+'</div>';
 }
 function subject(s){
   var l=pctOf(list(s.id,"lectures")),x=pctOf(list(s.id,"sections"));
